@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.Message;
 
@@ -14,6 +15,7 @@ import java.time.Duration;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
+@Configuration
 public class ProcessorConfig {
     private static final Logger log = LoggerFactory.getLogger(ProcessorConfig.class);
 
@@ -28,10 +30,11 @@ public class ProcessorConfig {
     public Consumer<Message<TransferRequest>> processor() {
         return message -> {
             var messageKey = message.getHeaders().get(KafkaHeaders.RECEIVED_KEY, String.class);
+            var messageTransfer = message.getPayload();
             switch (messageKey) {
-                case "1" -> this.handleTransferRequest(message.getPayload(), noop(), noop());
-                case "2" -> this.handleTransferRequest(message.getPayload(), noop(), simulateFailure(100));
-                case "3" -> this.handleTransferRequest(message.getPayload(), simulateFailure(30), simulateFailure(30));
+                case "1" -> this.handleTransferRequest(messageTransfer, noop(), noop());
+                case "2" -> this.handleTransferRequest(messageTransfer, noop(), simulateFailure(100));
+                case "3" -> this.handleTransferRequest(messageTransfer, simulateFailure(30), simulateFailure(30));
                 case null, default -> throw new IllegalArgumentException("Invalid Key");
             }
         };
